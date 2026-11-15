@@ -45,6 +45,7 @@ input.manual{width:100%;border:1.5px solid var(--line);background:var(--bg);colo
   font:600 18px/1.2 inherit;padding:10px 14px;text-align:center;outline:none;margin:2px 0 6px}
 input.manual:focus{border-color:var(--accent)}
 .sep{border:0;border-top:1px solid var(--line);margin:18px 0 4px}
+.chips[hidden]{display:none}
 .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:12px;padding:12px 0 8px;color:var(--sub)}
 .total b{font-size:32px;color:var(--accent-d)}
 .btn{display:block;width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font:600 18px/1 inherit;padding:16px;margin:12px 0}
@@ -116,6 +117,7 @@ input.manual:focus{border-color:var(--accent)}
     <div class="sec sm">速度（km/h）／散步</div>
     <div class="chips spd" data-for="noon"></div>
     <input class="manual" id="noonSp" type="number" inputmode="decimal" step="0.1" min="0.5" max="20" placeholder="輸入速度，例如 7.2" hidden>
+    <div class="chips inc" data-for="noon"></div>
     <hr class="sep">
     <div class="sec">🌙 晚上走了（分鐘）</div>
     <input class="big" id="eve" type="number" inputmode="numeric" min="0" max="600" placeholder="0">
@@ -123,6 +125,7 @@ input.manual:focus{border-color:var(--accent)}
     <div class="sec sm">速度（km/h）／散步</div>
     <div class="chips spd" data-for="eve"></div>
     <input class="manual" id="eveSp" type="number" inputmode="decimal" step="0.1" min="0.5" max="20" placeholder="輸入速度，例如 7.2" hidden>
+    <div class="chips inc" data-for="eve"></div>
     <div class="total"><span>今日合計（自動加總）</span><span><b id="total">0</b> 分鐘</span></div>
   </div>
   <button class="btn" id="saveBtn">儲存今天的紀錄</button>
@@ -134,7 +137,7 @@ input.manual:focus{border-color:var(--accent)}
 <section class="view" id="v-list" hidden>
   <div class="card"><div class="sec">📈 體重趨勢（最近 60 筆）</div><div id="spark"></div></div>
   <div class="card" id="list"></div>
-  <div class="hint">點任何一天就能修改 ✏️<br>☀️／🌙 後面是「分鐘 @ 時速（km/h）」，🌳 代表外出散步</div>
+  <div class="hint">點任何一天就能修改 ✏️<br>☀️／🌙 後面是「分鐘 @ 時速（km/h）」，🌳 代表外出散步，⛰️ 代表坡度 10%</div>
 </section>
 
 <!-- 月報 -->
@@ -167,7 +170,7 @@ input.manual:focus{border-color:var(--accent)}
 
 <script>
 'use strict';
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const KEY = 'walklog.v1';
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2, '0');
@@ -201,13 +204,16 @@ function monthStats() {
   const m = {};
   for (const [d, r] of Object.entries(db.records)) {
     const k = monthKey(d);
-    const s = m[k] || (m[k] = { key: k, days: 0, wSum: 0, wN: 0, minutes: 0, walkDays: 0, outMin: 0, spdSum: 0, spdMin: 0 });
+    const s = m[k] || (m[k] = { key: k, days: 0, wSum: 0, wN: 0, minutes: 0, walkDays: 0, outMin: 0, spdSum: 0, spdMin: 0, incMin: 0 });
     s.days++; s.minutes += tot(r);
     if (tot(r) > 0) s.walkDays++;
     for (const id of ['noon', 'eve']) {
       const mins = r[id] || 0; if (!mins) continue;
       if (r[id + 'K'] === 'out') s.outMin += mins;
-      else if (r[id + 'S'] != null) { s.spdSum += mins * r[id + 'S']; s.spdMin += mins; }
+      else {
+        if (r[id + 'S'] != null) { s.spdSum += mins * r[id + 'S']; s.spdMin += mins; }
+        if (r[id + 'I']) s.incMin += mins;
+      }
     }
     if (r.w != null) { s.wSum += r.w; s.wN++; }
   }
@@ -284,6 +290,7 @@ function walkText(s) {
 function speedText(s) {
   const p = [];
   if (s.spdMin) p.push('走路機平均時速 ' + (s.spdSum / s.spdMin).toFixed(1) + ' km/h');
+  if (s.incMin) p.push('坡度 10% 共 ' + s.incMin + ' 分鐘 ⛰️');
   if (s.outMin) p.push('外出散步 ' + s.outMin + ' 分鐘 🌳');
   return p.join('　｜　');
 }
@@ -320,6 +327,17 @@ let cur = today(), lastToday = cur;
 /* 速度／散步：每個時段（中午、晚上）各自選 */
 const SPEEDS = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10];
 const sess = { noon: { k: 'tm', s: null, manual: false }, eve: { k: 'tm', s: null, manual: false } };
+/* 坡度 10%：開關，中午／晚上各自；散步時不顯示 */
+const incl = { noon: false, eve: false };
+function renderInc(id) {
+  const box = document.querySelector('.inc[data-for="' + id + '"]');
+  box.hidden = sess[id].k === 'out';
+  box.innerHTML = `<button type="button" class="chip${incl[id] ? ' on' : ''}">⛰️ 坡度 10%</button>`;
+}
+document.querySelectorAll('.inc').forEach(box => {
+  const id = box.dataset.for;
+  box.addEventListener('click', e => { if (e.target.closest('.chip')) { incl[id] = !incl[id]; renderInc(id); } });
+});
 function renderSpd(id) {
   const st = sess[id], box = document.querySelector('.spd[data-for="' + id + '"]');
   const on = c => c ? ' on' : '';
@@ -329,11 +347,13 @@ function renderSpd(id) {
   const inp = $('#' + id + 'Sp');
   inp.hidden = !(st.k === 'tm' && st.manual);
   if (!inp.hidden && document.activeElement !== inp) inp.value = st.s != null ? st.s : '';
+  renderInc(id);
 }
 function loadSess(id, r) {
   const k = r && r[id + 'K'] === 'out' ? 'out' : 'tm';
   const s = k === 'tm' && r && r[id + 'S'] != null ? r[id + 'S'] : null;
   sess[id] = { k, s, manual: s != null && !SPEEDS.includes(s) };
+  incl[id] = k === 'tm' && !!(r && r[id + 'I']);
   renderSpd(id);
 }
 document.querySelectorAll('.spd').forEach(box => {
@@ -351,12 +371,13 @@ document.querySelectorAll('.spd').forEach(box => {
 });
 function sessOut(id, mins) {
   const st = sess[id];
-  if (mins <= 0) return { k: 'tm', s: null };
-  return st.k === 'out' ? { k: 'out', s: null } : { k: 'tm', s: st.s };
+  if (mins <= 0) return { k: 'tm', s: null, i: null };
+  return st.k === 'out' ? { k: 'out', s: null, i: null } : { k: 'tm', s: st.s, i: incl[id] ? 10 : null };
 }
 const sessTxt = (r, id) => {
   const m = r[id] || 0; if (!m) return '0';
-  return r[id + 'K'] === 'out' ? m + ' 🌳' : r[id + 'S'] != null ? m + ' @' + r[id + 'S'] : String(m);
+  if (r[id + 'K'] === 'out') return m + ' 🌳';
+  return m + (r[id + 'S'] != null ? ' @' + r[id + 'S'] : '') + (r[id + 'I'] ? ' ⛰️' : '');
 };
 
 function fill() {
@@ -398,7 +419,7 @@ $('#saveBtn').addEventListener('click', () => {
       return toast(label + '的速度請填 0.5～20 km/h 之間 🏃');
   }
   const a = sessOut('noon', n), b = sessOut('eve', e);
-  db.records[cur] = { w, noon: n, eve: e, noonK: a.k, noonS: a.s, eveK: b.k, eveS: b.s };
+  db.records[cur] = { w, noon: n, eve: e, noonK: a.k, noonS: a.s, noonI: a.i, eveK: b.k, eveS: b.s, eveI: b.i };
   save(); fill(); renderAll();
   toast('已儲存 ✅ 今天共走 ' + (n + e) + ' 分鐘');
   checkMonthReport();
@@ -527,7 +548,8 @@ $('#impFile').addEventListener('change', async e => {
       const kn = r.noonK === 'out' ? 'out' : 'tm', ke = r.eveK === 'out' ? 'out' : 'tm';
       clean[k] = { w: w != null && w >= 20 && w <= 300 ? w : null,
         noon: n != null && n >= 0 && n <= 720 ? n : 0, eve: ev != null && ev >= 0 && ev <= 720 ? ev : 0,
-        noonK: kn, noonS: kn === 'out' ? null : sp(r.noonS), eveK: ke, eveS: ke === 'out' ? null : sp(r.eveS) };
+        noonK: kn, noonS: kn === 'out' ? null : sp(r.noonS), noonI: kn === 'out' ? null : (num(r.noonI) === 10 ? 10 : null),
+        eveK: ke, eveS: ke === 'out' ? null : sp(r.eveS), eveI: ke === 'out' ? null : (num(r.eveI) === 10 ? 10 : null) };
     }
     const cnt = Object.keys(clean).length;
     if (!cnt) throw new Error('empty');
