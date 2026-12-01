@@ -33,19 +33,18 @@ main{padding:8px 16px calc(96px + env(safe-area-inset-bottom));max-width:560px;m
 .row:last-child{border-bottom:0}
 .row input{border:0;background:transparent;color:var(--text);font:inherit;text-align:right;min-width:0;width:150px;outline:none}
 .sec{font-weight:600;margin:14px 0 6px}
+.sec.sm{font-size:14px;color:var(--sub);font-weight:500;margin:12px 0 0}
 input.big{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;
   font:600 28px/1.2 inherit;padding:10px 14px;text-align:center;outline:none}
-input.big:focus{border-color:var(--accent)}
+input.big:focus,input.manual:focus{border-color:var(--accent)}
+input.manual{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;
+  font:600 18px/1.2 inherit;padding:10px 14px;text-align:center;outline:none;margin:2px 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.chips[hidden]{display:none}
 .chip{border:0;background:var(--bg);color:var(--text);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px}
 .chip:active{background:var(--accent);color:#fff}
 .chip.on{background:var(--accent);color:#fff;font-weight:600}
-.sec.sm{font-size:14px;color:var(--sub);font-weight:500;margin:12px 0 0}
-input.manual{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;
-  font:600 18px/1.2 inherit;padding:10px 14px;text-align:center;outline:none;margin:2px 0 6px}
-input.manual:focus{border-color:var(--accent)}
 .sep{border:0;border-top:1px solid var(--line);margin:18px 0 4px}
-.chips[hidden]{display:none}
 .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:12px;padding:12px 0 8px;color:var(--sub)}
 .total b{font-size:32px;color:var(--accent-d)}
 .btn{display:block;width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font:600 18px/1 inherit;padding:16px;margin:12px 0}
@@ -71,29 +70,56 @@ input.manual:focus{border-color:var(--accent)}
 .empty.small{padding:12px 8px;font-size:14px}
 #spark svg{width:100%;height:auto;display:block;margin-top:10px}
 .spark-l{display:flex;justify-content:space-between;color:var(--sub);font-size:12px;padding:4px 0 10px}
+
+/* 月報卡片 */
 .mcard{background:var(--card);border-radius:var(--r);padding:16px;margin:12px 0}
+.mcard.tap{cursor:pointer}
+.mcard.tap:active{filter:brightness(.96)}
 .mcard h3{margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;font-size:17px}
 .badge{font-size:12px;background:var(--bg);color:var(--sub);padding:3px 10px;border-radius:999px;font-weight:500}
 .bigdiff{font-size:38px;font-weight:800;line-height:1.2;margin:6px 0 2px}
 .bigdiff.down{color:var(--down)}.bigdiff.up{color:var(--up)}.bigdiff.flat,.bigdiff.base,.bigdiff.nodata{color:var(--text)}
 .meta{color:var(--sub);font-size:14px}
-.msg{margin-top:10px;padding:12px 14px;background:var(--bg);border-radius:12px}
+.msg{margin-top:10px;padding:12px 14px;background:var(--bg);border-radius:12px;text-align:left}
+.tapnote{margin-top:8px;text-align:center;font-size:12px;color:var(--sub)}
+.goal{margin-top:12px;padding:12px 14px;background:var(--bg);border-radius:12px;text-align:left}
+.goal .gt{font-size:14px;font-weight:600}
+.goal .gs{font-size:13px;color:var(--sub)}
+.bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#34c759,#ffd60a);border-radius:999px}
+.heavy{margin-top:8px;font-size:14px;text-align:left;color:var(--sub)}
+.streak{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:999px;font-weight:700;font-size:14px;color:#fff;
+  background:linear-gradient(90deg,#ff6a00,#ee0979)}
 .hint{color:var(--sub);font-size:13px;margin:6px 4px}
+
+/* 彈窗 */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
 .modal[hidden]{display:none}
-.sheet{background:var(--card);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom));
-  text-align:center;animation:up .25s ease-out;max-height:90vh;overflow:auto}
+.modal.party{background:rgba(8,6,24,.8)}
+.sheet{position:relative;background:var(--card);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:28px 20px calc(24px + env(safe-area-inset-bottom));
+  text-align:center;animation:up .25s ease-out;max-height:92vh;overflow:auto}
 .sheet .emoji{font-size:56px;line-height:1}
 .sheet h2{margin:8px 0 0}
-.sheet .msg{text-align:left}
+.sheet .x{position:absolute;top:12px;right:14px;width:34px;height:34px;border:0;border-radius:50%;background:var(--bg);color:var(--sub);font-size:16px}
+.sheet.party{background:linear-gradient(165deg,#1b1038 0%,#3a1c71 55%,#8e2c6a 120%);color:#fff}
+.sheet.party .meta,.sheet.party .heavy,.sheet.party .goal .gs,.sheet.party .tapnote{color:rgba(255,255,255,.78)}
+.sheet.party .bigdiff.down{color:#7dffb3;text-shadow:0 0 18px rgba(125,255,179,.55)}
+.sheet.party .msg,.sheet.party .goal{background:rgba(255,255,255,.12)}
+.sheet.party .bar{background:rgba(255,255,255,.2)}
+.sheet.party .x{background:rgba(255,255,255,.18);color:#fff}
+.sheet.party .emoji{animation:pop 1.2s ease-in-out infinite}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.18) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.sheet.party .emoji{animation:none}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
+
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom);z-index:20}
 .tab{flex:1;border:0;background:transparent;color:var(--sub);font:inherit;font-size:11px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .tab i{font-style:normal;font-size:22px}
 .tab.on{color:var(--accent-d);font-weight:600}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;
-  padding:10px 18px;border-radius:999px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+  padding:10px 18px;border-radius:999px;font-size:14px;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 .kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .kv:last-child{border-bottom:0}.kv span:first-child{color:var(--sub)}
@@ -151,6 +177,7 @@ input.manual:focus{border-color:var(--accent)}
   <button class="btn ghost sm" id="impBtn">📥 匯入備份檔</button>
   <input type="file" id="impFile" accept="application/json,.json" hidden>
   <div class="hint">資料只存在這支手機的瀏覽器裡，沒有上傳到任何地方。換手機、清瀏覽器資料之前，記得先備份！匯入時會「合併」：同一天以備份檔為準，不會刪掉你現有的其他天。</div>
+  <button class="btn ghost sm" id="demoBtn" style="margin-top:20px">🎆 預覽煙火成績單（示範資料）</button>
   <div class="card" style="margin-top:20px">
     <div class="sec">📲 加到主畫面</div>
     <div class="meta" style="padding-bottom:10px">iPhone：Safari 點「分享」→「加入主畫面」<br>Android：Chrome 點「⋮」→「安裝應用程式」</div>
@@ -166,15 +193,19 @@ input.manual:focus{border-color:var(--accent)}
   <button class="tab" data-v="set"><i>⚙️</i>設定</button>
 </nav>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 
 <script>
 'use strict';
-const VERSION = '1.2.0';
-const KEY = 'walklog.v1';
+const VERSION = '1.3.0';
+const KEY = 'walklog.v1';          // 與舊版相同，升級後資料不會消失
+const GOAL = 1;                    // 每月目標：比上個月少 1 公斤
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2, '0');
 const WD = ['日','一','二','三','四','五','六'];
+const round1 = x => Math.round(x * 10) / 10;
+const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(1);
 
 /* ---------- 日期工具（一律用本地時間，避免台灣時區差 8 小時的 bug） ---------- */
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -202,9 +233,10 @@ const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : null
 /* ---------- 月統計 ---------- */
 function monthStats() {
   const m = {};
-  for (const [d, r] of Object.entries(db.records)) {
-    const k = monthKey(d);
-    const s = m[k] || (m[k] = { key: k, days: 0, wSum: 0, wN: 0, minutes: 0, walkDays: 0, outMin: 0, spdSum: 0, spdMin: 0, incMin: 0 });
+  for (const d of Object.keys(db.records).sort()) {
+    const r = db.records[d], k = monthKey(d);
+    const s = m[k] || (m[k] = { key: k, days: 0, wSum: 0, wN: 0, minutes: 0, walkDays: 0,
+      outMin: 0, spdSum: 0, spdMin: 0, incMin: 0, maxW: null, maxD: null });
     s.days++; s.minutes += tot(r);
     if (tot(r) > 0) s.walkDays++;
     for (const id of ['noon', 'eve']) {
@@ -215,7 +247,10 @@ function monthStats() {
         if (r[id + 'I']) s.incMin += mins;
       }
     }
-    if (r.w != null) { s.wSum += r.w; s.wN++; }
+    if (r.w != null) {
+      s.wSum += r.w; s.wN++;
+      if (s.maxW == null || r.w > s.maxW) { s.maxW = r.w; s.maxD = d; }   // 同重量取較早的那天
+    }
   }
   for (const s of Object.values(m)) s.avg = s.wN ? s.wSum / s.wN : null;
   return m;
@@ -225,58 +260,85 @@ function prevWithWeight(stats, k) {
   for (let j = keys.indexOf(k) - 1; j >= 0; j--) if (stats[keys[j]].avg != null) return stats[keys[j]];
   return null;
 }
+function baseAvg(stats) {                       // 基準線 = 第一個有體重紀錄的月份的平均
+  for (const k of Object.keys(stats).sort()) if (stats[k].avg != null) return stats[k].avg;
+  return null;
+}
+function downStreak(stats, k) {                 // 連續幾個月比上個月輕
+  let c = 0, key = k;
+  while (key) {
+    const s = stats[key], p = prevWithWeight(stats, key);
+    if (!s || s.avg == null || !p || round1(s.avg - p.avg) > -0.1) break;
+    c++; key = p.key;
+  }
+  return c;
+}
 
-/* ---------- 勵志小語 ---------- */
+/* ---------- 勵志小語（越華麗越好） ---------- */
 const MSG = {
-  down: [
-    '太強了吧！！這個月你是全場 MVP，走路機要幫你頒獎了 🏆',
-    '體重往下掉，是因為你的努力被地球看見了！走路機含淚：「終於有人把我當運動器材，而不是曬衣架」😭',
-    '大力鼓掌 👏👏👏 每一步都算數，身體全部都記得！下個月繼續讓走路機忙起來！',
-    '這個數字不會說謊：你真的有在走！給自己一個大大的擁抱 🤗',
-    'Respect！你的毅力讓體重計都不敢大聲說話了 🎊 繼續保持！'
+  goal: [
+    '🎆🎇 全世界請注意！！你這個月狂甩 {d} 公斤，−1 公斤目標當場擊破！體重計跪地求饒、地心引力連夜遞出辭呈，走路機已經把你的名字刻在榮譽榜第一行！你就是減脂界的天選女王 👑✨',
+    '🏆🔥 這不是減重，這是一場華麗的凱旋遊行！{d} 公斤的成績，每一步都值得放煙火、鋪紅毯、請樂隊演奏！走路機含淚高呼：「我這輩子沒這麼驕傲過！」🎺🎊',
+    '🚀🌟 目標達成！！你用毅力把體重打進了新的銀河系！中午走、晚上走、風雨無阻地走，這份持之以恆比任何數字都閃耀。現在請全宇宙最努力的人（也就是你）接受全場起立鼓掌 👏👏👏',
+    '👑💎 −{d} kg！！這個數字是用汗水、意志力和無數次「再走 10 分鐘」鑄成的鑽石！你超越了月初的自己，而且是華麗地超越！快去幫自己點一杯慶功飲料（或一個超大的擁抱）🥂',
+    '🎉🎆 報告總部！本月任務——超額完成！！{d} 公斤的減幅，讓整個宇宙為你起立致敬。你不是在走路，你是在「走」向傳說 ✨ 下個月，我們繼續創造歷史！🌠',
+    '🥇🎇 金牌是你的、獎盃是你的、全場尖叫也是你的！{d} 公斤的蛻變，證明了辛苦的每一天都算數。你是自己人生的冠軍，請站上最高的那個領獎台 🏅🎊'
   ],
-  up: [
-    '體重只是一個數字，不是你的成績單。這個月你還是有出現、有在走，這就贏過很多人了 💪',
-    '水分、作息、天氣、一頓超好吃的大餐……體重本來就會上上下下，別苛責自己，走路機永遠歡迎你 🤍',
-    '身體不是一條直線，是一條山路，偶爾上坡很正常。下個月，我們繼續一步一步走 👣',
-    '多一點點不代表白走了，身體還在默默調整。你願意持續記錄，本身就很了不起 ✨',
-    '重點是你沒有放棄。走路機：「我還在這裡等你，不離不棄。」🫶 下個月一起加油！'
+  down: [
+    '🎊🎉 往下掉了 {d} 公斤！！每一克都是你一步一步走出來的金幣！離 −1 公斤的目標只差臨門一腳，下個月直接華麗衝破它！走路機已就位，隨時可以起飛 🚀',
+    '🌟✨ 瘦了！！體重正在往正確的方向跳舞，而你就是那位舞團團長！這 {d} 公斤是「持之以恆」最閃亮的證據，繼續走，下一場煙火就是你的 🎆',
+    '🏅👏 太厲害了！在這條辛苦的路上，你交出了往下的成績單！每一次站上走路機，都是在跟過去的自己握手。現在，大聲跟自己說一聲：「我真的很棒！」📣',
+    '🔥💪 {d} 公斤的進步，是你認真生活的證明！走路機說：「我存在的意義，就是見證你的蛻變。」繼續衝，離王座只差一小步 👑',
+    '🎇🥳 讓我們為這 {d} 公斤盛大鼓掌！很多人連開始都沒有，而你已經堅持了整整一個月。這份毅力，比任何數字都珍貴 💎'
   ],
   flat: [
-    '體重穩如泰山～守住也是一種實力！下個月再往前走一小步 👣',
-    '持平也是好消息：你已經把狀態穩住了，接下來只要繼續走，變化就會慢慢出現 🌱',
-    '穩穩的！走路機說：「這種穩定度，我只在你身上看過。」繼續加油 💚'
+    '🧘✨ 體重穩如泰山，這也是一種超能力！你把狀態牢牢守住了，身體正在默默蓄力，下一次爆發會更華麗。繼續走，變化已經在路上 🌱🚀',
+    '🏔️💫 沒有增加就是勝利！持平代表你的努力一直撐著這個數字。這個月你已經很棒了，下個月讓我們把「穩」變成「降」！走路機已經熱身完畢 🔥',
+    '🛡️🌟 守住了！這比你想的更不容易。身體偶爾也需要穩一穩，才有力氣往下衝。你的毅力今天全場最佳 👏'
+  ],
+  up: [
+    '🌈💖 體重只是一個數字，不是你的成績單！你每天都有出現、有在走，這種堅持比任何數字都閃亮。身體本來就是一條有起有伏的山路，上坡之後就是美麗的下坡，我們一起繼續走！👣✨',
+    '🤍🌟 水分、作息、天氣、一頓超好吃的大餐，都可能讓數字上上下下，完全不需要自責！重點是你沒有放棄，這個月依然有 {mins} 分鐘的付出。你已經是很了不起的人了，下個月我們繼續！💪',
+    '🎗️💫 減脂是一場馬拉松，不是百米衝刺。這個月只是路上的一小段上坡，你依然在路上、依然在前進，光是這份持之以恆就值得一個擁抱 🤗 走路機永遠在這裡等你，不離不棄！',
+    '🌸🔆 別苛責自己！身體有它的節奏，而你的努力一點都沒有白費，體力、習慣、肌耐力都在悄悄變好。下個月，我們用更溫柔也更堅定的步伐，繼續往前 🚶‍♀️✨',
+    '🌤️💛 烏雲只是路過！這個月數字上來了一點點，但你的毅力、你的出現、你每一次踏上走路機，全都算數。我們不看一時的起伏，看長長久久的你 💖'
   ],
   base: [
-    '這是你的第一份月報，從今天起就是起跑點！以後每個月都跟它比，一起加油 🚀',
-    '基準線建立完成 ✅ 接下來只要持續走，數字就會慢慢開口說話 👟'
+    '🚀🌟 這是你的第一份月報，也是你傳奇的起跑線！從今天起，每個月都會跟它比一比。準備好了嗎？目標：每月 −1 公斤，一起華麗地達成它！🏁🎆',
+    '📍✨ 基準線建立完成！這個數字將見證你未來每一次的蛻變。先為自己鼓掌，因為「開始」是最難的一步，而你已經踏出去了 👏👟'
   ],
   nodata: [
-    '這個月沒有體重紀錄，但走路的分鐘數全都有算！下個月偶爾上個秤，就能看到變化囉 ⚖️'
+    '⚖️✨ 這個月沒有體重紀錄，但你走的每一分鐘都有算！下個月偶爾上個秤，就能看到華麗的變化囉 🌟'
   ]
 };
-const EMOJI = { down: '🏆', up: '🤍', flat: '🧘', base: '🚀', nodata: '⚖️' };
-function pick(type, key) {
-  const pool = MSG[type];
+const EMOJI = { down: '🎉', up: '🤍', flat: '🧘', base: '🚀', nodata: '⚖️' };
+function pickMsg(tier, key, d, s) {
+  const pool = MSG[tier];
   let h = 0; for (const c of key) h += c.charCodeAt(0);
-  return pool[h % pool.length];
+  return pool[h % pool.length].replace(/\{d\}/g, Math.abs(d || 0).toFixed(1)).replace(/\{mins\}/g, s.minutes);
 }
 function analyze(k, stats) {
   const s = stats[k], prev = prevWithWeight(stats, k);
   let type = 'base', d = null;
   if (s.avg == null) type = 'nodata';
   else if (prev) {
-    d = Math.round((s.avg - prev.avg) * 10) / 10;
+    d = round1(s.avg - prev.avg);
     type = d <= -0.1 ? 'down' : d >= 0.1 ? 'up' : 'flat';
   }
-  return { s, prev, d, type, msg: pick(type, k) };
+  const tier = type === 'down' && d <= -GOAL ? 'goal' : type;
+  const base = baseAvg(stats);
+  const maxDiff = s.maxW != null && base != null ? round1(s.maxW - base) : null;
+  const streak = type === 'down' ? downStreak(stats, k) : 0;
+  return { s, prev, d, type, tier, base, maxDiff, streak, msg: pickMsg(tier, k, d, s) };
 }
+
+/* ---------- 月報內容區塊 ---------- */
 function bigText(a) {
   if (a.type === 'base') return a.s.avg.toFixed(1) + ' kg';
   if (a.type === 'nodata') return '—';
-  const sign = a.d > 0 ? '+' : a.d < 0 ? '−' : '±';
-  return sign + Math.abs(a.d).toFixed(1) + ' kg';
+  return sgn(a.d) + ' kg';
 }
+const cmpLabel = a => a.type === 'base' ? '基準線' : a.prev ? '與 ' + mLabel(a.prev.key) + ' 相比' : '';
 function metaText(a) {
   const s = a.s, p = [];
   if (s.avg != null) p.push('本月平均 ' + s.avg.toFixed(1) + ' kg');
@@ -292,33 +354,135 @@ function speedText(s) {
   if (s.spdMin) p.push('走路機平均時速 ' + (s.spdSum / s.spdMin).toFixed(1) + ' km/h');
   if (s.incMin) p.push('坡度 10% 共 ' + s.incMin + ' 分鐘 ⛰️');
   if (s.outMin) p.push('外出散步 ' + s.outMin + ' 分鐘 🌳');
-  return p.join('　｜　');
+  return p;
 }
-const speedLine = (s, style) => speedText(s) ? `<div class="meta"${style ? ' style="' + style + '"' : ''}>${speedText(s)}</div>` : '';
+function goalBlock(a) {
+  if (a.type === 'nodata') return '';
+  const head = `<div class="gt">🎯 每月目標：−${GOAL.toFixed(1)} kg</div>`;
+  if (a.d == null) return `<div class="goal">${head}<div class="gs">從下個月開始，跟這條基準線比一比！</div></div>`;
+  const drop = -a.d, hit = drop >= GOAL;
+  const pct = Math.max(0, Math.min(100, drop / GOAL * 100));
+  const txt = hit ? `🎯 目標達成！比上個月少了 ${drop.toFixed(1)} kg`
+    : drop > 0 ? `已減 ${drop.toFixed(1)} kg，還差 ${(GOAL - drop).toFixed(1)} kg 達標`
+    : `還差 ${(GOAL - drop).toFixed(1)} kg 達標，一步一步來 💪`;
+  return `<div class="goal">${head}<div class="bar"><i style="width:${pct}%"></i></div><div class="gs">${txt}</div></div>`;
+}
+function heavyBlock(a) {
+  const s = a.s; if (s.maxW == null) return '';
+  const dt = parse(s.maxD);
+  const cmp = a.maxDiff == null ? '' : `<br>比基準線（${a.base.toFixed(1)} kg）<b>${sgn(a.maxDiff)} kg</b>`;
+  return `<div class="heavy">📍 本月最重 ${s.maxW.toFixed(1)} kg（${dt.getMonth() + 1}/${dt.getDate()}）${cmp}</div>`;
+}
+function blocks(a) {
+  const sp = speedText(a.s);
+  return (a.streak >= 2 ? `<div class="streak">🔥 連續 ${a.streak} 個月體重下降！</div>` : '') +
+    goalBlock(a) + heavyBlock(a) +
+    `<div class="meta" style="margin-top:8px">${walkText(a.s)}</div>` +
+    sp.map(t => `<div class="meta">${t}</div>`).join('');
+}
+
+/* ---------- 煙火 ---------- */
+const FX = (() => {
+  const cv = $('#fx'), ctx = cv.getContext('2d');
+  const COLORS = ['#ff5a5f', '#ffd23f', '#3bceac', '#4cc9f0', '#b388ff', '#ff9f1c', '#ff6bd6', '#9dff6b', '#ffffff'];
+  let parts = [], rockets = [], raf = 0, until = 0, nextAt = 0, W = 0, H = 0;
+  const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function size() {
+    if (W === innerWidth && H === innerHeight) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function burst(x, y) {
+    const c1 = COLORS[(Math.random() * COLORS.length) | 0], c2 = COLORS[(Math.random() * COLORS.length) | 0];
+    const n = 80 + ((Math.random() * 40) | 0), ring = Math.random() < 0.3;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = ring ? rnd(3.8, 4.2) : rnd(1, 5.2);
+      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: rnd(55, 95),
+        c: Math.random() < 0.65 ? c1 : c2, r: rnd(1.4, 3) });
+    }
+  }
+  function tick(t) {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    if (t < until && t >= nextAt) {
+      rockets.push({ x: W * rnd(0.12, 0.88), y: H + 10, ty: H * rnd(0.1, 0.5), vy: -rnd(9, 12) });
+      nextAt = t + rnd(260, 650);
+    }
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i]; r.y += r.vy;
+      ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.fillRect(r.x - 1.2, r.y, 2.4, 12);
+      if (r.y <= r.ty) { burst(r.x, r.y); rockets.splice(i, 1); }
+    }
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.age++;
+      p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.045; p.x += p.vx; p.y += p.vy;
+      const k = 1 - p.age / p.life;
+      if (k <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = k; ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.5 + k * 0.5), 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (t < until || parts.length || rockets.length) raf = requestAnimationFrame(tick);
+    else { raf = 0; ctx.clearRect(0, 0, W, H); }
+  }
+  const run = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  return {
+    show(ms) {
+      if (reduced()) return;
+      size(); until = performance.now() + ms; nextAt = 0;
+      burst(W * 0.5, H * 0.28); burst(W * 0.22, H * 0.2); burst(W * 0.78, H * 0.22);
+      run();
+    },
+    burstAt(x, y) { if (reduced()) return; size(); burst(x, y); run(); },
+    stop() {
+      until = 0; parts = []; rockets = [];
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (W) ctx.clearRect(0, 0, W, H);
+    },
+    count: () => parts.length
+  };
+})();
 
 /* ---------- 月報彈窗 ---------- */
+function openReport(k, stats, title) {
+  stats = stats || monthStats(); if (!stats[k]) return;
+  const a = analyze(k, stats), party = a.type === 'down';
+  $('#modal').className = 'modal' + (party ? ' party' : '');
+  $('#sheet').className = 'sheet' + (party ? ' party' : '');
+  const demoFix = h => title ? h.replace(/2099 年 3 月/g, '示範月').replace(/2099 年 2 月/g, '示範上個月').replace(/2099 年 1 月/g, '示範再上個月') : h;
+  $('#sheet').innerHTML = demoFix(`
+    <button class="x" id="xBtn" aria-label="關閉">✕</button>
+    <div class="emoji">${a.tier === 'goal' ? '👑' : EMOJI[a.type]}</div>
+    <h2>${title || mLabel(k) + '成績單'}</h2>
+    <div class="meta">${cmpLabel(a)}</div>
+    <div class="bigdiff ${a.type}">${bigText(a)}</div>
+    <div class="meta">${metaText(a)}</div>
+    ${blocks(a)}
+    <div class="msg">${a.msg}</div>
+    <button class="btn" id="closeModal">${party ? '收下這份榮耀 🏆' : '收到！繼續走 🚶'}</button>
+    ${party ? '<div class="tapnote">👆 點一下螢幕任何地方，就會放煙火</div>' : ''}`);
+  $('#modal').hidden = false;
+  $('#sheet').scrollTop = 0;
+  if (party) FX.show(7000); else FX.stop();
+}
+function closeModal() { $('#modal').hidden = true; FX.stop(); }
 function checkMonthReport() {
   const stats = monthStats(), cur = monthKey(today());
   const pending = Object.keys(stats).filter(k => k < cur && !db.shownMonths.includes(k)).sort();
   if (!pending.length) return;
-  const k = pending[pending.length - 1];
   pending.forEach(x => db.shownMonths.push(x));
   save();
-  const a = analyze(k, stats);
-  $('#sheet').innerHTML = `
-    <div class="emoji">${EMOJI[a.type]}</div>
-    <h2>${mLabel(k)}成績單</h2>
-    <div class="meta">${a.type === 'base' ? '基準線' : a.prev ? '與 ' + mLabel(a.prev.key) + ' 相比' : ''}</div>
-    <div class="bigdiff ${a.type}">${bigText(a)}</div>
-    <div class="meta">${metaText(a)}</div>
-    <div class="meta" style="margin-top:4px">${walkText(a.s)}</div>
-    ${speedLine(a.s, 'margin-top:2px')}
-    <div class="msg">${a.msg}</div>
-    <button class="btn" id="closeModal">收到！繼續走 🚶</button>`;
-  $('#modal').hidden = false;
+  openReport(pending[pending.length - 1], stats);
 }
 $('#modal').addEventListener('click', e => {
-  if (e.target.id === 'modal' || e.target.id === 'closeModal') $('#modal').hidden = true;
+  const party = $('#modal').classList.contains('party');
+  if (e.target.closest('#closeModal') || e.target.closest('#xBtn') || (!party && e.target.id === 'modal')) closeModal();
+});
+$('#modal').addEventListener('pointerdown', e => {
+  if ($('#modal').classList.contains('party') && !e.target.closest('button')) FX.burstAt(e.clientX, e.clientY);
 });
 
 /* ---------- 記錄頁 ---------- */
@@ -491,17 +655,20 @@ function renderReport() {
   const stats = monthStats(), keys = Object.keys(stats).sort().reverse(), curM = monthKey(today());
   $('#reports').innerHTML = keys.length ? keys.map(k => {
     const a = analyze(k, stats), live = k === curM;
-    return `<div class="mcard">
+    return `<div class="mcard${live ? '' : ' tap'}"${live ? '' : ` data-k="${k}"`}>
       <h3><span>${mLabel(k)}</span><span class="badge">${live ? '進行中' : '已結算'}</span></h3>
-      <div class="meta">${a.type === 'base' ? '基準線' : a.prev ? '與 ' + mLabel(a.prev.key) + ' 相比' : ''}</div>
+      <div class="meta">${cmpLabel(a)}</div>
       <div class="bigdiff ${a.type}">${bigText(a)}</div>
       <div class="meta">${metaText(a)}</div>
-      <div class="meta">${walkText(a.s)}</div>
-      ${speedLine(a.s)}
-      <div class="msg">${live ? '月底會有正式月報＋勵志小語等著你 🎁（目前數字會隨每天紀錄變動）' : a.msg}</div>
+      ${blocks(a)}
+      <div class="msg">${live ? '月底會有正式成績單＋勵志小語＋（如果有瘦的話）煙火等著你 🎁🎆（目前數字會隨每天紀錄變動）' : a.msg}</div>
+      ${live ? '' : `<div class="tapnote">👆 點一下重看成績單${a.type === 'down' ? '＋煙火 🎆' : ''}</div>`}
     </div>`;
   }).join('') : '<div class="card"><div class="empty">還沒有資料，記錄幾天之後，這裡就會有月報 📊</div></div>';
 }
+$('#reports').addEventListener('click', e => {
+  const c = e.target.closest('.mcard[data-k]'); if (c) openReport(c.dataset.k);
+});
 
 /* ---------- 設定／備份 ---------- */
 function renderSettings() {
@@ -564,6 +731,16 @@ $('#wipeBtn').addEventListener('click', () => {
   if (!confirm('再確認一次：真的要全部清除嗎？')) return;
   db = { records: {}, shownMonths: [], lastBackup: null };
   save(); fill(); renderAll(); renderSettings(); toast('已全部清除');
+});
+/* 煙火預覽：用假資料，不會動到你的紀錄 */
+$('#demoBtn').addEventListener('click', () => {
+  const mk = (key, avg, maxW, maxD) => ({ key, avg, maxW, maxD, minutes: 1350, walkDays: 30, outMin: 240, spdSum: 6.8 * 900, spdMin: 900, incMin: 300 });
+  const stats = {
+    '2099-01': mk('2099-01', 70.0, 71.0, '2099-01-12'),
+    '2099-02': mk('2099-02', 69.3, 70.1, '2099-02-03'),
+    '2099-03': mk('2099-03', 68.2, 69.0, '2099-03-05')
+  };
+  openReport('2099-03', stats, '🎆 示範成績單（假資料）');
 });
 
 /* ---------- 共用 ---------- */
