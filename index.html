@@ -121,6 +121,23 @@ input.manual{width:100%;border:1.5px solid var(--line);background:var(--bg);colo
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;
   padding:10px 18px;border-radius:999px;font-size:14px;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
+.plan{border:1.5px solid var(--accent);background:var(--card);border-radius:var(--r);padding:14px 16px;margin:12px 0}
+.plan b.t{font-size:17px}.plan .pm{color:var(--sub);font-size:14px;margin-top:2px}
+.plan.done{border-color:var(--line)}
+.plan .btn{margin:10px 0 0;padding:13px;font-size:16px}
+.stats.s4{grid-template-columns:repeat(4,1fr)}
+.stats.s4 b{font-size:24px}
+.wk{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.bgrid .row{padding:10px 0}.bgrid .row input{width:80px}
+.bi{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:var(--text);font:inherit;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
+.bi:last-child{border-bottom:0}
+.bi .d{width:56px;display:flex;flex-direction:column}.bi .d small,.bi .mid small{color:var(--sub);font-size:12px}
+.bi .mid{flex:1;display:flex;flex-direction:column}
+.bi .t{font-weight:700;font-size:20px;text-align:right}.bi .t small{font-size:12px;color:var(--sub);margin-left:2px}
+.dl{font-size:12px;font-weight:600}.dl.good{color:var(--down)}.dl.bad{color:var(--up)}.dl.flat{color:var(--sub)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:4px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .kv:last-child{border-bottom:0}.kv span:first-child{color:var(--sub)}
 </style>
@@ -136,6 +153,7 @@ input.manual{width:100%;border:1.5px solid var(--line);background:var(--bg);colo
     <label class="row"><span>📅 日期</span><input type="date" id="date"></label>
     <label class="row"><span>⚖️ 體重（kg）</span><input id="w" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="選填"></label>
   </div>
+  <div id="planCard"></div>
   <div class="card">
     <div class="sec">☀️ 中午走了（分鐘）</div>
     <input class="big" id="noon" type="number" inputmode="numeric" min="0" max="600" placeholder="0">
@@ -166,12 +184,33 @@ input.manual{width:100%;border:1.5px solid var(--line);background:var(--bg);colo
   <div class="hint">點任何一天就能修改 ✏️<br>☀️／🌙 後面是「分鐘 @ 時速（km/h）」，🌳 代表外出散步，⛰️ 代表坡度 10%</div>
 </section>
 
+<!-- 體組成 -->
+<section class="view" id="v-body" hidden>
+  <div class="card"><div class="sec">🧬 體組成趨勢</div><div id="bchart"></div></div>
+  <div class="card">
+    <div class="sec">＋ 新增／修改一次量測（InBody 等體組成儀）</div>
+    <label class="row"><span>📅 日期</span><input type="date" id="bdate"></label>
+    <label class="row"><span>⚖️ 體重（kg）</span><input id="bw" type="number" inputmode="decimal" step="0.1" placeholder="選填"></label>
+    <label class="row"><span>🧈 體脂肪率（%）</span><input id="bfat" type="number" inputmode="decimal" step="0.1" placeholder="例如 34.7"></label>
+    <label class="row"><span>🧈 脂肪重（kg）</span><input id="bfatkg" type="number" inputmode="decimal" step="0.1" placeholder="例如 24.1"></label>
+    <label class="row"><span>💪 軟組織重（kg）</span><input id="blean" type="number" inputmode="decimal" step="0.1" placeholder="例如 41.4"></label>
+    <label class="row"><span>🎯 腹部肥胖（級）</span><input id="babd" type="number" inputmode="numeric" step="1" placeholder="選填"></label>
+    <label class="row"><span>🎂 身體健康年齡</span><input id="bage" type="number" inputmode="numeric" step="1" placeholder="選填"></label>
+    <label class="row"><span>📏 腰圍（cm）</span><input id="bwaist" type="number" inputmode="decimal" step="0.1" placeholder="選填，肚臍位置"></label>
+  </div>
+  <button class="btn" id="bSave">儲存這次量測</button>
+  <button class="btn ghost danger sm" id="bDel" hidden>刪除這一筆</button>
+  <div class="card" id="blist"></div>
+  <div class="hint">至少填一項就能存。點下面任何一筆可以修改 ✏️<br>不同機器、不同時段、吃飽或脫水都會讓體脂差 1–2 個百分點，建議固定同一台、同一時段，每 4–6 週量一次，看長期趨勢就好。<br>這是機器估算值，不是診斷。</div>
+</section>
+
 <!-- 月報 -->
 <section class="view" id="v-rep" hidden><div id="reports"></div></section>
 
 <!-- 設定 -->
 <section class="view" id="v-set" hidden>
   <div class="card" id="info"></div>
+  <div class="card" id="planSet"></div>
   <button class="btn" id="shareBtn">📤 備份（分享／存到「檔案」）</button>
   <button class="btn ghost sm" id="dlBtn">⬇️ 下載備份檔（.json）</button>
   <button class="btn ghost sm" id="impBtn">📥 匯入備份檔</button>
@@ -190,6 +229,7 @@ input.manual{width:100%;border:1.5px solid var(--line);background:var(--bg);colo
   <button class="tab on" data-v="rec"><i>✏️</i>記錄</button>
   <button class="tab" data-v="list"><i>📋</i>紀錄表</button>
   <button class="tab" data-v="rep"><i>📊</i>月報</button>
+  <button class="tab" data-v="body"><i>🧬</i>體組成</button>
   <button class="tab" data-v="set"><i>⚙️</i>設定</button>
 </nav>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
@@ -198,7 +238,7 @@ input.manual{width:100%;border:1.5px solid var(--line);background:var(--bg);colo
 
 <script>
 'use strict';
-const VERSION = '1.3.0';
+const VERSION = '1.5.0';
 const KEY = 'walklog.v1';          // 與舊版相同，升級後資料不會消失
 const GOAL = 1;                    // 每月目標：比上個月少 1 公斤
 const $ = s => document.querySelector(s);
@@ -214,13 +254,22 @@ const monthKey = s => s.slice(0, 7);
 const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const mLabel = k => { const [y, m] = k.split('-'); return y + ' 年 ' + Number(m) + ' 月'; };
 
+/* ---------- 每週加強日（中等強度有氧）：預設 週二、週六，晚餐後 30 分鐘 @6.5 km/h ＋ 坡度 10% ---------- */
+function cleanPlan(p) {
+  const days = p && Array.isArray(p.days) ? Array.from(new Set(p.days.map(Number).filter(x => Number.isInteger(x) && x >= 0 && x <= 6))).sort() : [2, 6];
+  const f = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : NaN; };
+  const min = p && f(p.min) >= 5 && f(p.min) <= 180 ? Math.round(f(p.min)) : 30;
+  const speed = p && f(p.speed) >= 1 && f(p.speed) <= 20 ? f(p.speed) : 6.5;
+  return { on: p && p.on === false ? false : true, days, min, speed };
+}
+
 /* ---------- 資料 ---------- */
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY));
-    if (d && d.records) return { records: d.records, shownMonths: d.shownMonths || [], lastBackup: d.lastBackup || null };
+    if (d && d.records) return { records: d.records, shownMonths: d.shownMonths || [], lastBackup: d.lastBackup || null, body: d.body || {}, plan: cleanPlan(d.plan) };
   } catch (e) {}
-  return { records: {}, shownMonths: [], lastBackup: null };
+  return { records: {}, shownMonths: [], lastBackup: null, body: {}, plan: cleanPlan(null) };
 }
 let db = load();
 function save() {
@@ -553,6 +602,7 @@ function fill() {
   $('#eve').value = r && r.eve ? r.eve : '';
   loadSess('noon', r); loadSess('eve', r);
   $('#delBtn').hidden = !r;
+  renderPlan();
   $('#saveBtn').textContent = r ? '更新這一天的紀錄' : (cur === today() ? '儲存今天的紀錄' : '儲存這一天的紀錄');
   updTotal();
 }
@@ -600,12 +650,74 @@ function streak() {
   while (tot(db.records[ymd(d)]) > 0) { c++; d.setDate(d.getDate() - 1); }
   return c;
 }
+/* ---------- 加強日 ---------- */
+const WDN = ['週日','週一','週二','週三','週四','週五','週六'];
+const planTxt = () => db.plan.min + ' 分鐘 @' + db.plan.speed + ' km/h ⛰️ 坡度 10%';
+const isPlanDay = d => db.plan.on && db.plan.days.includes(parse(d).getDay());
+const matchesPlan = r => !!(r && r.eveK !== 'out' && (r.eve || 0) >= db.plan.min && r.eveS != null && r.eveS >= db.plan.speed && r.eveI === 10);
+function weekDates(d) {   // 該週 週一～週日
+  const t = parse(d), off = (t.getDay() + 6) % 7, out = [];
+  for (let i = 0; i < 7; i++) out.push(ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() - off + i)));
+  return out;
+}
+const weekDone = d => weekDates(d).filter(x => matchesPlan(db.records[x])).length;
+function renderPlan() {
+  const box = $('#planCard'), P = db.plan;
+  if (!P.on || !P.days.length) { box.innerHTML = ''; return; }
+  const r = db.records[cur], done = matchesPlan(r), isDay = isPlanDay(cur), wd = weekDone(cur), tgt = P.days.length;
+  const prog = `本週加強日完成 <b>${wd}／${tgt}</b> 次${wd >= tgt ? ' 🎉' : ''}`;
+  if (isDay && !done) {
+    box.innerHTML = `<div class="plan"><b class="t">⭐ 今天是加強日（${WDN[parse(cur).getDay()]}）</b>
+      <div class="pm">晚餐後 ${planTxt()}（中等強度：能說話、唱不了歌）</div>
+      <div class="pm">${prog}</div>
+      <button type="button" class="btn" id="planFill">一鍵填入晚上的課表</button></div>`;
+    $('#planFill').addEventListener('click', () => {
+      $('#eve').value = P.min;
+      sess.eve = { k: 'tm', s: P.speed, manual: !SPEEDS.includes(P.speed) }; incl.eve = true;
+      renderSpd('eve'); updTotal(); toast('已填入，記得按下儲存 💪');
+    });
+  } else if (isDay && done) {
+    box.innerHTML = `<div class="plan done"><b class="t">✅ 今天的加強日完成了！</b><div class="pm">${prog}</div></div>`;
+  } else {
+    box.innerHTML = `<div class="plan done"><b class="t">⭐ 加強日：${P.days.map(x => WDN[x]).join('、')}</b>
+      <div class="pm">今天不是加強日，照常飯後走路就好。${prog}</div></div>`;
+  }
+}
+function renderPlanSet() {
+  const P = db.plan, box = $('#planSet');
+  box.innerHTML = `<div class="sec">⭐ 每週加強日（中等強度有氧）</div>
+    <div class="chips"><button type="button" class="chip${P.on ? ' on' : ''}" data-act="on">${P.on ? '已開啟' : '已關閉'}</button></div>
+    <div class="sec sm">每週哪幾天（晚餐後）</div>
+    <div class="wk">${[1,2,3,4,5,6,0].map(x => `<button type="button" class="chip${P.days.includes(x) ? ' on' : ''}" data-day="${x}">${WDN[x].slice(1)}</button>`).join('')}</div>
+    <label class="row"><span>⏱️ 分鐘</span><input id="pMin" type="number" inputmode="numeric" min="5" max="180" value="${P.min}"></label>
+    <label class="row"><span>🏃 時速（km/h）</span><input id="pSpd" type="number" inputmode="decimal" step="0.5" min="1" max="20" value="${P.speed}"></label>
+    <div class="meta" style="padding:8px 0 10px">坡度固定 10%。判斷標準：當天晚上 ≥ ${P.min} 分鐘、時速 ≥ ${P.speed}、坡度 10%，才算完成。</div>`;
+}
+$('#planSet').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  if (b.dataset.act === 'on') db.plan.on = !db.plan.on;
+  else if (b.dataset.day != null) {
+    const d = Number(b.dataset.day), i = db.plan.days.indexOf(d);
+    if (i >= 0) db.plan.days.splice(i, 1); else db.plan.days.push(d);
+    db.plan.days.sort();
+  } else return;
+  save(); renderPlanSet(); renderPlan(); renderStats(); renderList();
+});
+$('#planSet').addEventListener('change', e => {
+  if (e.target.id !== 'pMin' && e.target.id !== 'pSpd') return;
+  db.plan = cleanPlan({ ...db.plan, min: $('#pMin').value, speed: $('#pSpd').value });
+  save(); renderPlanSet(); renderPlan(); renderStats(); renderList(); toast('加強日課表已更新');
+});
+
 function renderStats() {
   const st = monthStats()[monthKey(today())] || { minutes: 0, walkDays: 0 };
+  const mk = monthKey(today()), plan = Object.keys(db.records).filter(d => monthKey(d) === mk && matchesPlan(db.records[d])).length;
+  $('#stats').classList.add('s4');
   $('#stats').innerHTML =
-    `<div><b>${st.minutes}</b><span>本月累積分鐘</span></div>
-     <div><b>${st.walkDays}</b><span>本月走路天數</span></div>
-     <div><b>${streak()}</b><span>連續天數 🔥</span></div>`;
+    `<div><b>${st.minutes}</b><span>本月分鐘</span></div>
+     <div><b>${st.walkDays}</b><span>走路天數</span></div>
+     <div><b>${streak()}</b><span>連續天數 🔥</span></div>
+     <div><b>${plan}</b><span>加強日 ⭐</span></div>`;
 }
 function renderBanner() {
   const b = $('#banner'), n = Object.keys(db.records).length;
@@ -625,7 +737,7 @@ function renderList() {
     const r = db.records[d], dt = parse(d);
     return `<button class="item" data-d="${d}">
       <div class="d"><b>${pad(dt.getMonth() + 1)}/${pad(dt.getDate())}</b><small>週${WD[dt.getDay()]}</small></div>
-      <div class="mid"><span>${r.w != null ? r.w.toFixed(1) + ' kg' : '— kg'}</span><small>☀️ ${sessTxt(r, 'noon')} ＋ 🌙 ${sessTxt(r, 'eve')}</small></div>
+      <div class="mid"><span>${r.w != null ? r.w.toFixed(1) + ' kg' : '— kg'}</span><small>☀️ ${sessTxt(r, 'noon')} ＋ 🌙 ${sessTxt(r, 'eve')}${matchesPlan(r) ? ' ⭐' : ''}</small></div>
       <div class="t">${tot(r)}<small>分</small></div></button>`;
   }).join('') : '<div class="empty">還沒有紀錄，到「記錄」頁新增第一筆吧 👟</div>';
   renderSpark();
@@ -670,18 +782,96 @@ $('#reports').addEventListener('click', e => {
   const c = e.target.closest('.mcard[data-k]'); if (c) openReport(c.dataset.k);
 });
 
+/* ---------- 體組成（InBody 等） ---------- */
+const BFIELDS = [['w','#bw',20,300],['fat','#bfat',3,70],['fatKg','#bfatkg',1,200],['lean','#blean',5,150],['abd','#babd',0,50],['age','#bage',5,120],['waist','#bwaist',30,200]];
+function cleanBody(r) {
+  if (!r) return null;
+  const o = {};
+  for (const [k,,lo,hi] of BFIELDS) { const v = num(r[k]); if (v != null && v >= lo && v <= hi) o[k] = (k === 'abd' || k === 'age') ? Math.round(v) : round1(v); }
+  return Object.keys(o).length ? o : null;
+}
+let bcur = today();
+function bfill() {
+  $('#bdate').value = bcur;
+  const r = db.body[bcur];
+  for (const [k, sel] of BFIELDS) $(sel).value = r && r[k] != null ? r[k] : '';
+  $('#bDel').hidden = !r;
+  $('#bSave').textContent = r ? '更新這次量測' : '儲存這次量測';
+}
+$('#bdate').addEventListener('change', e => { if (e.target.value) { bcur = e.target.value; bfill(); } });
+$('#bSave').addEventListener('click', () => {
+  const raw = {}; for (const [k, sel] of BFIELDS) raw[k] = $(sel).value;
+  const c = cleanBody(raw);
+  if (!c) return toast('至少要填一項（數字範圍要合理喔）');
+  const bad = BFIELDS.some(([k, sel,, ]) => $(sel).value !== '' && c[k] == null);
+  if (bad) return toast('有一欄的數字超出合理範圍，請檢查一下');
+  db.body[bcur] = c; save(); bfill(); renderBody(); toast('已儲存 ✅');
+});
+$('#bDel').addEventListener('click', () => {
+  if (!confirm('刪除 ' + bcur + ' 這一筆體組成紀錄？')) return;
+  delete db.body[bcur]; save(); bfill(); renderBody(); toast('已刪除');
+});
+function dlt(cur, prev, unit, lowerIsGood) {
+  if (cur == null || prev == null) return '';
+  const d = round1(cur - prev);
+  const cls = d === 0 ? 'flat' : ((d < 0) === lowerIsGood ? 'good' : 'bad');
+  return `<span class="dl ${cls}">${sgn(d)}${unit}</span>`;
+}
+function renderBody() {
+  const ds = Object.keys(db.body).sort(), box = $('#blist');
+  box.innerHTML = ds.length ? ds.slice().reverse().map(d => {
+    const r = db.body[d], dt = parse(d), i = ds.indexOf(d), pv = i > 0 ? db.body[ds[i - 1]] : null;
+    const bits = [];
+    if (r.fatKg != null) bits.push('脂肪 ' + r.fatKg.toFixed(1) + ' kg ' + dlt(r.fatKg, pv && pv.fatKg, '', true));
+    if (r.lean != null) bits.push('軟組織 ' + r.lean.toFixed(1) + ' kg ' + dlt(r.lean, pv && pv.lean, '', false));
+    if (r.w != null) bits.push('體重 ' + r.w.toFixed(1) + ' kg');
+    if (r.waist != null) bits.push('腰圍 ' + r.waist.toFixed(1) + ' cm ' + dlt(r.waist, pv && pv.waist, '', true));
+    if (r.abd != null) bits.push('腹部 ' + r.abd + ' 級');
+    if (r.age != null) bits.push('健康年齡 ' + r.age + ' 歲');
+    return `<button class="bi" data-d="${d}">
+      <div class="d"><b>${pad(dt.getMonth() + 1)}/${pad(dt.getDate())}</b><small>${dt.getFullYear()}</small></div>
+      <div class="mid"><span>${bits.shift() || ''}</span><small>${bits.join('　')}</small></div>
+      <div class="t">${r.fat != null ? r.fat.toFixed(1) + '<small>%</small>' : '—'}${pv && pv.fat != null && r.fat != null ? '<br>' + dlt(r.fat, pv.fat, '%', true) : ''}</div></button>`;
+  }).join('') : '<div class="empty">還沒有體組成紀錄。量完 InBody 之後，把數字填在上面吧 🧬</div>';
+  renderBChart(ds);
+}
+$('#blist').addEventListener('click', e => {
+  const b = e.target.closest('.bi'); if (!b) return;
+  bcur = b.dataset.d; bfill(); window.scrollTo(0, 0);
+});
+function lineSvg(ds, key, color, label, unit) {
+  const pts = ds.filter(d => db.body[d][key] != null).map(d => [d, db.body[d][key]]);
+  if (pts.length < 2) return '';
+  const W = 300, H = 80, p = 10, vs = pts.map(x => x[1]);
+  let mn = Math.min(...vs), mx = Math.max(...vs); if (mx - mn < 0.5) { mn -= 0.25; mx += 0.25; }
+  const X = i => (p + i * (W - 2 * p) / (pts.length - 1)).toFixed(1), Y = v => (H - p - (v - mn) / (mx - mn) * (H - 2 * p)).toFixed(1);
+  const path = pts.map((x, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(x[1])).join(' ');
+  const first = vs[0], last = vs[vs.length - 1];
+  return `<div class="sec sm"><span style="color:${color}">●</span> ${label}：${first.toFixed(1)} → <b>${last.toFixed(1)}</b> ${unit}（${sgn(round1(last - first))}）</div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}趨勢"><path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x[1])}" r="3.5" fill="${color}"/>`).join('')}</svg>`;
+}
+function renderBChart(ds) {
+  const el = $('#bchart');
+  const out = [lineSvg(ds, 'fat', '#ff9f0a', '體脂肪率', '%'), lineSvg(ds, 'fatKg', '#ff453a', '脂肪重', 'kg'),
+    lineSvg(ds, 'lean', '#30a14e', '軟組織重（肌肉等）', 'kg'), lineSvg(ds, 'waist', '#5e5ce6', '腰圍', 'cm')].join('');
+  el.innerHTML = out || '<div class="empty small">記錄 2 次以上，這裡就會出現趨勢線 📈<br>目標：脂肪重往下、軟組織重不掉</div>';
+}
+
 /* ---------- 設定／備份 ---------- */
 function renderSettings() {
+  renderPlanSet();
   const n = Object.keys(db.records).length;
   const bk = db.lastBackup ? new Date(db.lastBackup).toLocaleString('zh-TW', { hour12: false }) : '尚未備份';
   $('#info').innerHTML =
     `<div class="kv"><span>已記錄天數</span><span>${n} 天</span></div>
+     <div class="kv"><span>體組成量測</span><span>${Object.keys(db.body).length} 次</span></div>
      <div class="kv"><span>上次備份</span><span>${bk}</span></div>
      <div class="kv"><span>版本</span><span>v${VERSION}</span></div>`;
 }
 function payload() {
   return JSON.stringify({ app: 'walklog', version: 1, exportedAt: new Date().toISOString(),
-    records: db.records, shownMonths: db.shownMonths }, null, 2);
+    records: db.records, shownMonths: db.shownMonths, body: db.body, plan: db.plan }, null, 2);
 }
 const fname = () => 'walk-log-backup-' + today() + '.json';
 function markBackup() { db.lastBackup = new Date().toISOString(); save(); renderSettings(); renderBanner(); }
@@ -706,7 +896,10 @@ $('#impFile').addEventListener('change', async e => {
   if (!f) return;
   try {
     const d = JSON.parse(await f.text());
-    if (!d || d.app !== 'walklog' || typeof d.records !== 'object') throw new Error('format');
+    if (!d || d.app !== 'walklog' || (typeof d.records !== 'object' && typeof d.body !== 'object')) throw new Error('format');
+    if (typeof d.records !== 'object' || !d.records) d.records = {};
+    const cleanB = {};
+    if (d.body && typeof d.body === 'object') for (const [k, r] of Object.entries(d.body)) { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) { const c = cleanBody(r); if (c) cleanB[k] = c; } }
     const clean = {};
     for (const [k, r] of Object.entries(d.records)) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !r) continue;
@@ -718,19 +911,20 @@ $('#impFile').addEventListener('change', async e => {
         noonK: kn, noonS: kn === 'out' ? null : sp(r.noonS), noonI: kn === 'out' ? null : (num(r.noonI) === 10 ? 10 : null),
         eveK: ke, eveS: ke === 'out' ? null : sp(r.eveS), eveI: ke === 'out' ? null : (num(r.eveI) === 10 ? 10 : null) };
     }
-    const cnt = Object.keys(clean).length;
-    if (!cnt) throw new Error('empty');
-    if (!confirm('備份檔裡有 ' + cnt + ' 天的紀錄。\n按「確定」＝合併進來（同一天以備份檔為準）。')) return;
-    Object.assign(db.records, clean);
+    const cnt = Object.keys(clean).length, bcnt = Object.keys(cleanB).length;
+    if (!cnt && !bcnt) throw new Error('empty');
+    if (!confirm('備份檔裡有 ' + cnt + ' 天的紀錄、' + bcnt + ' 筆體組成。\n按「確定」＝合併進來（同一天以備份檔為準）。')) return;
+    Object.assign(db.records, clean); Object.assign(db.body, cleanB);
+    if (d.plan && typeof d.plan === 'object') db.plan = cleanPlan(d.plan);
     db.shownMonths = Array.from(new Set(db.shownMonths.concat(Array.isArray(d.shownMonths) ? d.shownMonths.filter(x => /^\d{4}-\d{2}$/.test(x)) : [])));
-    save(); fill(); renderAll(); renderSettings(); toast('匯入完成 ✅ 共 ' + cnt + ' 天');
+    save(); fill(); bfill(); renderBody(); renderAll(); renderSettings(); toast('匯入完成 ✅ ' + cnt + ' 天、體組成 ' + bcnt + ' 筆');
   } catch (err) { toast('這個檔案看起來不是走路日記的備份檔 😅'); }
 });
 $('#wipeBtn').addEventListener('click', () => {
   if (!confirm('這會刪除這支手機上所有走路紀錄，而且無法復原。\n建議先備份。確定要繼續嗎？')) return;
   if (!confirm('再確認一次：真的要全部清除嗎？')) return;
-  db = { records: {}, shownMonths: [], lastBackup: null };
-  save(); fill(); renderAll(); renderSettings(); toast('已全部清除');
+  db = { records: {}, shownMonths: [], lastBackup: null, body: {}, plan: cleanPlan(null) };
+  save(); fill(); bfill(); renderBody(); renderAll(); renderSettings(); toast('已全部清除');
 });
 /* 煙火預覽：用假資料，不會動到你的紀錄 */
 $('#demoBtn').addEventListener('click', () => {
@@ -756,6 +950,7 @@ function go(name) {
   if (name === 'rep') renderReport();
   if (name === 'list') renderList();
   if (name === 'set') renderSettings();
+  if (name === 'body') { bfill(); renderBody(); }
 }
 document.querySelector('.tabbar').addEventListener('click', e => {
   const t = e.target.closest('.tab'); if (t) go(t.dataset.v);
@@ -763,7 +958,7 @@ document.querySelector('.tabbar').addEventListener('click', e => {
 function renderAll() {
   const d = new Date();
   $('#sub').textContent = `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} 週${WD[d.getDay()]}`;
-  renderStats(); renderBanner(); renderList();
+  renderStats(); renderBanner(); renderList(); renderPlan();
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
